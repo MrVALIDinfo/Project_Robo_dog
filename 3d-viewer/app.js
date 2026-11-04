@@ -574,7 +574,9 @@ function onPartsLoaded() { buildLegend(); setTimeout(runCheck, 800); }
 let checking = false;
 // проверка идёт кусками с паузами: между кусками собака возвращается в свою текущую позу, страница не замирает
 async function runCheck() {
-  if (checking) return; checking = true;
+  if (checking) return;
+  if (exOpen || ex?.busy) { setTimeout(runCheck, 1000); return; }     // проверяем только собранную собаку
+  checking = true;
   const t0 = performance.now(), base = robot.links.base_link;
   const live = () => Object.fromEntries(Object.entries(robot.joints).map(([n, j]) => [n, j.angle]));
   const yieldUI = () => new Promise(r => setTimeout(r, 0));
@@ -671,24 +673,20 @@ function cameraView() {
 function renderReport() {
   const r = report, ok = '<b style="color:#4ad07a">✓</b>', bad = '<b style="color:#ff6b6b">✗</b>', warn = '<b style="color:#f2c200">⚠</b>';
   const bad1 = r.parts.filter(p => p.body.length || p.with.size), near = r.parts.filter(p => !p.body.length && !p.with.size && p.near.length);
-  const extN = r.cables.filter(c => c.ext).length;
-  const rows = [];
-  rows.push(`${bad1.length ? bad : ok} Детали внутри корпуса: ${r.parts.length - bad1.length} из ${r.parts.length} без пересечений`);
-  for (const p of bad1) rows.push(`&nbsp;&nbsp;${bad} <a href="#" data-hl="${p.part}">${CAT[p.cat] || p.name}</a>: ${p.body.length ? 'входит в корпус' : ''}${p.body.length && p.with.size ? '; ' : ''}${p.with.size ? 'задевает ' + [...p.with].join(', ') : ''}`);
-  for (const p of near) rows.push(`&nbsp;&nbsp;${warn} <a href="#" data-hl="${p.part}">${CAT[p.cat] || p.name}</a>: ${p.notes.size ? [...p.notes].join('; ') : 'зазор до корпуса < 0.5 мм'}`);
-  rows.push(`${r.servoHits.length ? bad : ok} Серво PDI-HV5523MG в гнёздах деталей _cls: ${r.servoHits.length ? 'корпус входит в пластик' : 'корпус 40.5×20.2×38 мм не входит ни в раму, ни в детали ног (посадка плотная, допуск 0.5 мм)'}`);
-  for (const h of r.servoHits) rows.push(`&nbsp;&nbsp;${bad} ${h}`);
-  rows.push(`${r.wireHits.length ? bad : ok} Провода: ${r.wireHits.length ? r.wireHits.length + ' проходят сквозь стенку' : 'ни один не проходит сквозь стенки'}`);
-  for (const w of r.wireHits) rows.push(`&nbsp;&nbsp;${bad} ${w}`);
-  rows.push(`${r.cableHits.length ? bad : ok} Кабели серв (7 поз, включая шаг и присед): ${r.cableHits.length ? r.cableHits.length + ' проходят сквозь детали' : 'не проходят ни сквозь раму, ни сквозь детали ног'}`);
-  for (const w of r.cableHits) rows.push(`&nbsp;&nbsp;${bad} ${w}`);
-  rows.push(`${r.ribbon <= 200 ? ok : r.ribbon <= 300 ? warn : bad} Шлейф камеры: нужно ≈${Math.round(r.ribbon)} мм → ${r.ribbon <= 200 ? 'хватит 20 см' : r.ribbon <= 300 ? 'брать 30 см (20 см мало)' : 'не хватит даже 30 см'}`);
-  rows.push(`${extN ? warn : ok} Кабели серв (свой провод ${SERVO_LEAD} мм, запас ${SLACK} мм): удлинитель нужен на ${extN} из 12`);
-  rows.push(`${r.jIn === r.jN ? ok : warn} Разъёмы удлинителей: ${r.jIn} из ${r.jN} внутри корпуса${r.jIn === r.jN ? '' : ', остальные на ноге или у плеча — закрепить стяжкой, чтобы не попали в сустав'}`);
-  rows.push('<table class="cab">' + r.cables.map(c => `<tr><td>${c.name}</td><td>${Math.round(c.len)} мм</td><td>${c.ext ? (c.el ? `удлинитель ${c.el} см` : bad + ' мало 30 см') : 'хватает'}</td></tr>`).join('') + '</table>');
-  if (r.fov) rows.push(`${r.fov.blocked - r.fov.legs ? warn : ok} Обзор камеры: корпус закрывает ${r.fov.blocked - r.fov.legs} из ${r.fov.total} лучей${r.fov.legs ? `, ноги — ${r.fov.legs}` : ''} (включи «Поле зрения камеры»)`);
-  rows.push(`<span style="color:var(--mut)">проверено за ${Math.round(r.ms)} мс; ${showOpt ? 'с опцией ADS1115' : 'без опций'}</span>`);
+  const extN = r.cables.filter(c => c.ext).length, hl = p => `<a href="#" data-hl="${p.part}">${CAT[p.cat] || p.name}</a>`;
+  const errs = [
+    ...bad1.map(p => `${hl(p)}: ${p.body.length ? 'входит в корпус' : 'задевает ' + [...p.with].join(', ')}`),
+    ...r.servoHits.map(h => `серво: ${h}`), ...r.wireHits.map(w => `провод: ${w}`), ...r.cableHits.map(w => `кабель: ${w}`),
+  ];
+  const notes = [
+    ...near.map(p => `${hl(p)}: ${p.notes.size ? [...p.notes].join('; ') : 'зазор < 0.5 мм'}`),
+    `шлейф камеры ≈${Math.round(r.ribbon)} мм → ${r.ribbon <= 200 ? '20 см' : '30 см'}`,
+    `удлинители серв: ${extN} из 12`,
+  ];
+  const rows = [errs.length ? errs.map(e => `${bad} ${e}`).join('<br>') : `${ok} пересечений нет`, ...notes.map(n => `${warn} ${n}`),
+    '<details><summary style="font-size:12px">Кабели серв</summary><table class="cab">' + r.cables.map(c => `<tr><td>${c.name}</td><td>${Math.round(c.len)} мм</td><td>${c.ext ? (c.el ? `+${c.el} см` : bad) : '—'}</td></tr>`).join('') + '</table></details>'];
   const el = document.getElementById('report'); el.innerHTML = rows.join('<br>');
+  document.getElementById('chkSum').innerHTML = errs.length ? `${bad} ${errs.length}` : ok;
   el.querySelectorAll('[data-hl]').forEach(a => a.onclick = e => { e.preventDefault(); highlight(a.dataset.hl); });
 }
 const PARTN = { base_link: 'рама', front_link: 'передняя крышка', rear_link: 'задняя крышка', shoulder_link: 'кронштейн плеча (arm_joint)', leg_link: 'бедро (arm)', leg_link_cover: 'крышка бедра', foot_link: 'голень (wrist)' };
@@ -822,15 +820,17 @@ function gaitStep(dt) {
   rig.position.y = groundY - crouch * (-Z0 - (-ZS));                         // корпус опускается при приседе
   grid.position.set(Math.round(rig.position.x / 0.05) * 0.05, 0, Math.round(rig.position.z / 0.05) * 0.05);
   camera.position.x += dx; camera.position.z += dz; controls.target.set(rig.position.x, 0.1, rig.position.z);
-  hud.innerHTML = `<b>W/S</b> вперёд/назад · <b>A/D</b> поворот · <b>Shift</b> быстрее · <b>Ctrl</b> или <b>C</b> — сесть (держать) · мышь — камера<br>${crouch > 0.5 ? 'сидит' : amp > 0.5 ? 'идёт' : 'стоит'} · x=${rig.position.x.toFixed(2)} м, z=${rig.position.z.toFixed(2)} м`;
+  hud.innerHTML = `<b>WASD</b> ходьба · <b>Shift</b> быстрее · <b>C</b> сесть`;
 }
 const hud = document.createElement('div'); hud.style.cssText = 'position:absolute;right:12px;top:10px;background:#000b;color:#fff;padding:7px 11px;border-radius:6px;font-size:12px;line-height:1.5;display:none'; view.appendChild(hud);
 function stopAnim() { mode = 'pose'; hud.style.display = 'none'; }
 const btn = id => document.getElementById(id);
 function setBtn(id) { ['bStand', 'bSit', 'bWalk'].forEach(x => btn(x).classList.toggle('on', x === id)); }
-btn('bStand').onclick = () => { stopAnim(); setBtn('bStand'); applyPose(POSES.stand); groundY = rig.position.y; };
-btn('bSit').onclick = () => { stopAnim(); setBtn('bSit'); applyPose(POSES.sit); };
-btn('bWalk').onclick = () => { if (mode !== 'walk') { applyPose(POSES.stand); groundY = rig.position.y; } mode = 'walk'; amp = 0; crouch = 0; phase = 0; last = performance.now(); setBtn('bWalk'); hud.style.display = 'block'; };
+let afterClose = null;                       // поза, выбранная во время разборки, — после сборки
+const poseBtn = f => () => { if (exOpen) { afterClose = f; explodeClose(); return; } f(); };
+btn('bStand').onclick = poseBtn(() => { stopAnim(); setBtn('bStand'); applyPose(POSES.stand); groundY = rig.position.y; });
+btn('bSit').onclick = poseBtn(() => { stopAnim(); setBtn('bSit'); applyPose(POSES.sit); });
+btn('bWalk').onclick = poseBtn(() => { if (mode !== 'walk') { applyPose(POSES.stand); groundY = rig.position.y; } mode = 'walk'; amp = 0; crouch = 0; phase = 0; last = performance.now(); setBtn('bWalk'); hud.style.display = 'block'; });
 let spin = false; btn('bSpin').onclick = e => { spin = !spin; controls.autoRotate = spin; controls.autoRotateSpeed = 3; e.target.classList.toggle('on', spin); };
 btn('bCheck').onclick = () => { if (robot && !pending) runCheck(); };
 
@@ -860,7 +860,8 @@ function applyQuery() {
   const q = new URLSearchParams(location.search);
   if (q.has('record')) { recordVideo(+q.get('record') || 1); return; }
   if (q.has('exportglb')) { exportGLB(+q.get('exportglb') || 1); return; }
-  if (q.has('explode')) { stopAnim(); setBtn('bStand'); applyPose(POSES.stand); groundY = rig.position.y; presentation(); if (q.get('explode') === 'open') setTimeout(explodeOpen, 300); if (q.get('at')) ex.seek(+q.get('at')).then(() => flyExploded(0.01)); }
+  if (q.has('fixfast')) { (async () => { stopAnim(); applyPose(POSES.stand); const r = await ex.clashFix(); await fetch('http://localhost:8771/frame?i=0', { method: 'POST', body: JSON.stringify(r) }); await fetch('http://localhost:8771/done', { method: 'POST', body: '' }); document.title = 'FIX_DONE'; })(); return; }   // tools/explode/fix_clash.py
+  if (q.has('explode')) { if (q.get('at')) { stopAnim(); setBtn('bStand'); applyPose(POSES.stand); groundY = rig.position.y; ex.seek(+q.get('at')).then(() => flyExploded(0.01)); } else setTimeout(explodeOpen, 300); }
   if (q.get('nologo') && logoGroup) logoGroup.visible = false;
   if (q.get('ghost')) { btn('sGhost').value = 75; btn('sGhost').oninput({ target: btn('sGhost') }); }
   if (q.get('noshell')) { btn('cShell').checked = false; btn('cShell').onchange({ target: btn('cShell') }); }
@@ -878,7 +879,7 @@ function applyQuery() {
 }
 function fit() { controls.target.set(0, 0.13, 0); }
 
-// ===== взрыв-схема (explode.js): кнопка «Разборка» и режим презентации ?explode =====
+// ===== взрыв-схема (explode.js): кнопка «Разборка» (?explode — открыть сразу) =====
 let ex = null, exOpen = false, camTween = null;
 function hideWhileOpen(on) {
   exOpen = on;
@@ -897,26 +898,29 @@ function flyCamera(dist, dur = 1.6, center = null, dirOver = null) {
 function exState(s) {
   const b = document.getElementById('bExplode'), o = document.getElementById('exOpen'), c = document.getElementById('exClose');
   if (b) { b.classList.toggle('on', s === 'opening' || s === 'exploded'); b.textContent = s === 'opening' || s === 'exploded' ? 'Собрать' : 'Разборка'; }
+  document.getElementById('exOpts').style.display = s === 'assembled' ? 'none' : 'flex';
   if (o) o.disabled = s !== 'assembled'; if (c) c.disabled = s !== 'exploded';
   if (s === 'exploded') { controls.autoRotate = true; controls.autoRotateSpeed = 0.6; }
   if (s === 'closing' || s === 'assembled') controls.autoRotate = spin;
-  if (s === 'assembled') { const f = assembledFrame(); flyCamera(f.d, 1.2, f.c); }
+  if (s === 'assembled') { const f = assembledFrame(); flyCamera(f.d, 1.2, f.c); const a = afterClose ?? (wasWalk ? btn('bWalk').onclick : null); afterClose = null; wasWalk = false; a?.(); }
 }
+let wasWalk = false;
 async function explodeOpen() {
   if (!ex || ex.busy) return;
-  stopAnim(); keys.clear(); setBtn('bStand'); applyPose(POSES.stand); groundY = rig.position.y;
+  while (checking) await new Promise(r => setTimeout(r, 100));          // сначала доделать проверку стыковки
+  wasWalk = mode === 'walk'; stopAnim(); keys.clear(); setBtn('bStand'); applyPose(POSES.stand); groundY = rig.position.y;
   await ex.prepare(); flyExploded(2.2); ex.open();
 }
 function flyExploded(dur) {
   const b = ex.explodedBounds(), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2;
   const d = new THREE.Vector3(0.6, 0.45, 0.66).normalize();                         // 3/4 спереди-справа, сверху
-  flyCamera(r / Math.sin(camera.fov * Math.PI / 360) * 0.8, dur, c, d);
+  flyCamera(r / Math.sin(camera.fov * Math.PI / 360) * Math.max(0.8, 0.95 / Math.min(1, camera.aspect / 1.6)), dur, c, d);
 }
 function explodeClose() { if (ex && !ex.busy) { controls.autoRotate = false; flyCamera(0.95, 1.6); ex.close(); } }
 btn('bExplode').onclick = () => (exOpen ? explodeClose() : explodeOpen());
 // ---- запись ролика: кадры по одному, без реального времени -> POST на локальный приёмник (tools/explode/record.py) ----
 async function recordVideo(speed) {
-  presentation(); document.getElementById('exBar')?.remove();
+  presentation();
   stopAnim(); applyPose(POSES.stand); tuneMaterials(); await ex.prepare();
   renderer.setAnimationLoop(null); controls.enabled = false;
   const W = 1920, H = 1080; renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
@@ -962,7 +966,7 @@ async function recordVideo(speed) {
 }
 // ---- экспорт сцены с анимацией разборки/сборки в GLB для рендера в Blender (tools/explode/blender_render.py) ----
 async function exportGLB(speed) {
-  presentation(); document.getElementById('exBar')?.remove();
+  presentation();
   stopAnim(); applyPose(POSES.stand); tuneMaterials(); await ex.prepare();
   renderer.setAnimationLoop(null);
   const FPS = 30, T = ex.T / speed, holdA = 1.0, holdB = 2.6, total = holdA + T + holdB + T + 1.2, N = Math.round(total * FPS);
@@ -994,14 +998,10 @@ function presentation() {
   scene.background = new THREE.Color(0x2c2f34); grid.visible = false; contact.visible = false;
   if (logoGroup) logoGroup.visible = true;
   resize(); { const f = assembledFrame(); flyCamera(f.d, 0.01, f.c); }
-  const bar = document.createElement('div'); bar.id = 'exBar';
-  bar.innerHTML = '<button id="exOpen">▶ Разобрать</button><button id="exClose" disabled>◀ Собрать</button><label><input type="checkbox" id="exLbl" checked> Подписи</label><label>Скорость <input type="range" id="exSpd" min="0.3" max="2" step="0.1" value="1"></label><a href="./" style="color:#aab">обычный режим</a>';
-  view.appendChild(bar);
-  btn('exOpen').onclick = explodeOpen; btn('exClose').onclick = explodeClose;
-  btn('exLbl').onchange = e => { ex.labelsOn(e.target.checked); };
-  btn('exSpd').oninput = e => ex.setSpeed(+e.target.value);
   ex.prepare();
 }
+btn('exLbl').onchange = e => ex?.labelsOn(e.target.checked);
+btn('exSpd').oninput = e => ex?.setSpeed(+e.target.value);
 
 let _w = 0, _h = 0;
 let _lt = performance.now(), statsN = 0, statsT = 0; const statsQ = new URLSearchParams(location.search).has('stats');

@@ -129,7 +129,7 @@
     "nutPart": "L_arm_cover",
     "need": 23.2,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 4.5 \u043c\u043c"
+    "how": "гайка в прорези 4.5 мм"
    },
    {
     "size": "M3",
@@ -159,7 +159,9 @@
     "nutPart": "L_arm_cover",
     "need": 23.2,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 4.5 \u043c\u043c"
+    "how": "гайка в прорези 4.5 мм",
+    "xb": 34,
+    "xn": 10
    },
    {
     "size": "M4",
@@ -188,7 +190,8 @@
     "nutPart": "L_arm_cls_cable",
     "need": 16.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xn": 4
    },
    {
     "size": "M4",
@@ -217,7 +220,8 @@
     "nutPart": "L_arm_cls_cable",
     "need": 16.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xn": 4
    },
    {
     "size": "M4",
@@ -247,7 +251,9 @@
     "nutPart": "L_arm_cls_cable",
     "need": 16.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xb": 58,
+    "xn": 64
    },
    {
     "size": "M4",
@@ -277,7 +283,7 @@
     "nutPart": "L_arm_cls_cable",
     "need": 16.5,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M3",
@@ -307,7 +313,8 @@
     "nutPart": "L_arm_cls_cable",
     "need": 21.7,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xb": 66
    }
   ],
   "rarm": [
@@ -339,7 +346,7 @@
     "nutPart": "R_arm_cls_cable",
     "need": 21.9,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M3",
@@ -369,7 +376,9 @@
     "nutPart": "R_arm_cls_cable",
     "need": 21.9,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xb": 34,
+    "xn": 10
    },
    {
     "size": "M4",
@@ -398,7 +407,8 @@
     "nutPart": "R_arm_cls_cable",
     "need": 16.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xn": 4
    },
    {
     "size": "M4",
@@ -427,7 +437,8 @@
     "nutPart": "R_arm_cls_cable",
     "need": 16.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xn": 4
    },
    {
     "size": "M4",
@@ -457,7 +468,9 @@
     "nutPart": "R_arm_cls_cable",
     "need": 16.5,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xb": 60,
+    "xn": 64
    },
    {
     "size": "M4",
@@ -487,7 +500,7 @@
     "nutPart": "R_arm_cls_cable",
     "need": 16.2,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M3",
@@ -517,7 +530,9 @@
     "nutPart": "R_arm_cls_cable",
     "need": 21.7,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xb": 66,
+    "xn": 20
    }
   ],
   "lfoot": [
@@ -548,7 +563,8 @@
     "nutPart": "L_wrist_cls",
     "need": 23.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xb": 54
    },
    {
     "size": "M4",
@@ -577,7 +593,8 @@
     "nutPart": "L_wrist_cls",
     "need": 23.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь",
+    "xb": 54
    },
    {
     "size": "M4",
@@ -606,7 +623,7 @@
     "nutPart": "L_wrist_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -635,7 +652,7 @@
     "nutPart": "L_wrist_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    }
   ],
   "rfoot": [
@@ -666,7 +683,7 @@
     "nutPart": "R_wrist_cls",
     "need": 23.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -695,7 +712,7 @@
     "nutPart": "R_wrist_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -724,7 +741,7 @@
     "nutPart": "R_wrist_cls",
     "need": 23.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -753,7 +770,7 @@
     "nutPart": "R_wrist_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    }
   ],
   "lshoulder": [
@@ -784,7 +801,7 @@
     "nutPart": "L_arm_joint_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -813,7 +830,7 @@
     "nutPart": "L_arm_joint_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -842,7 +859,7 @@
     "nutPart": "L_arm_joint_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -871,7 +888,7 @@
     "nutPart": "L_arm_joint_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    }
   ],
   "rshoulder": [
@@ -902,7 +919,7 @@
     "nutPart": "R_arm_joint_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -931,7 +948,7 @@
     "nutPart": "R_arm_joint_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -960,7 +977,7 @@
     "nutPart": "R_arm_joint_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M4",
@@ -989,7 +1006,7 @@
     "nutPart": "R_arm_joint_cls",
     "need": 18.8,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    }
   ],
   "body": [
@@ -1022,7 +1039,8 @@
     "nutPart": "I_shoulder_cls",
     "need": 17.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 98
    },
    {
     "size": "M3",
@@ -1052,7 +1070,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм"
    },
    {
     "size": "M3",
@@ -1083,7 +1101,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 17.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм"
    },
    {
     "size": "M3",
@@ -1113,7 +1131,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм"
    },
    {
     "size": "M3",
@@ -1143,7 +1161,8 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 102
    },
    {
     "size": "M3",
@@ -1173,7 +1192,8 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 102
    },
    {
     "size": "M3",
@@ -1203,7 +1223,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм"
    },
    {
     "size": "M3",
@@ -1233,7 +1253,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм"
    },
    {
     "size": "M3",
@@ -1263,7 +1283,8 @@
     "nutPart": "O_shoulder",
     "need": 22.2,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 14
    },
    {
     "size": "M3",
@@ -1293,7 +1314,8 @@
     "nutPart": "O_shoulder",
     "need": 22.5,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 14
    },
    {
     "size": "M3",
@@ -1323,7 +1345,8 @@
     "nutPart": "O_shoulder",
     "need": 22.2,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 14
    },
    {
     "size": "M3",
@@ -1353,7 +1376,8 @@
     "nutPart": "O_shoulder",
     "need": 22.5,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 14
    },
    {
     "size": "M3",
@@ -1383,7 +1407,8 @@
     "nutPart": "O_shoulder",
     "need": 22.5,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 14
    },
    {
     "size": "M3",
@@ -1413,7 +1438,8 @@
     "nutPart": "I_shoulder_cls",
     "need": 26.5,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xn": 16
    },
    {
     "size": "M3",
@@ -1443,7 +1469,8 @@
     "nutPart": "I_shoulder_cls",
     "need": 26.2,
     "sure": false,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xn": 16
    },
    {
     "size": "M3",
@@ -1473,7 +1500,8 @@
     "nutPart": "O_shoulder",
     "need": 22.5,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 14
    },
    {
     "size": "M5",
@@ -1504,7 +1532,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 13.1,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M5",
@@ -1535,7 +1563,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 13.1,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M5",
@@ -1566,7 +1594,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 14.1,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M5",
@@ -1597,7 +1625,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 14.1,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M5",
@@ -1628,7 +1656,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 11.6,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M5",
@@ -1659,7 +1687,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 11.6,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M5",
@@ -1689,7 +1717,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 11.6,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M5",
@@ -1719,7 +1747,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 11.6,
     "sure": true,
-    "how": "\u043d\u0430\u0441\u043a\u0432\u043e\u0437\u044c"
+    "how": "насквозь"
    },
    {
     "size": "M3",
@@ -1749,7 +1777,9 @@
     "nutPart": "I_shoulder_cls",
     "need": 26.2,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 2,
+    "xn": 50
    },
    {
     "size": "M3",
@@ -1779,7 +1809,9 @@
     "nutPart": "O_shoulder",
     "need": 22.5,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 22,
+    "xn": 40
    },
    {
     "size": "M3",
@@ -1809,7 +1841,9 @@
     "nutPart": "O_shoulder",
     "need": 22.5,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 48,
+    "xn": 10
    },
    {
     "size": "M3",
@@ -1839,7 +1873,9 @@
     "nutPart": "O_shoulder",
     "need": 22.5,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xb": 48,
+    "xn": 10
    },
    {
     "size": "M3",
@@ -1870,7 +1906,8 @@
     "nutPart": "I_shoulder_cls",
     "need": 17.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xn": 10
    },
    {
     "size": "M3",
@@ -1900,7 +1937,7 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм"
    },
    {
     "size": "M3",
@@ -1930,7 +1967,8 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xn": 10
    },
    {
     "size": "M3",
@@ -1960,7 +1998,8 @@
     "nutPart": "I_shoulder_cls",
     "need": 12.0,
     "sure": true,
-    "how": "\u0433\u0430\u0439\u043a\u0430 \u0432 \u043f\u0440\u043e\u0440\u0435\u0437\u0438 3.2 \u043c\u043c"
+    "how": "гайка в прорези 3.2 мм",
+    "xn": 10
    }
   ]
  },

@@ -16,7 +16,7 @@ label.row{display:flex;align-items:center;gap:8px;margin:3px 0}
 .sl input{width:100%}.sl span:last-child{color:var(--mut);text-align:right}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid #666}
 details{margin:12px 0 4px}#report{font-size:12px;line-height:1.6}#report a{color:var(--ink)}table.cab{border-collapse:collapse;margin:4px 0 4px 14px;font-size:11px;color:#c9ced8}table.cab td{padding:0 6px 0 0}#elec{font-size:12px;line-height:1.55;color:#c9ced8}#elec b{color:var(--ink)}summary{cursor:pointer;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}#wiring{font-size:12px;line-height:1.55;color:#c9ced8}
-#tip{position:absolute;left:12px;bottom:10px;color:var(--mut);font-size:12px;pointer-events:none}
+#tip{position:absolute;left:12px;bottom:10px;color:var(--mut);font-size:12px;pointer-events:none;transition:opacity 1s}
 #lbl{position:absolute;pointer-events:none;background:#000c;color:#fff;padding:3px 7px;border-radius:5px;font-size:12px;display:none;white-space:nowrap}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
 body.present #app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}body.present #view{min-height:0;overflow:hidden}body.present canvas{position:absolute;inset:0}body.present #side,body.present #tip{display:none}
@@ -25,25 +25,24 @@ body.present #app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}bod
 @media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:55% 45%}}
 </style></head><body>
 <div id="app">
- <div id="view"><div id="load">Загрузка модели…</div><div id="tip">ЛКМ — вращать · ПКМ — двигать · колесо — масштаб · наведи на деталь — название</div><div id="lbl"></div></div>
+ <div id="view"><div id="load">Загрузка модели…</div><div id="tip">ЛКМ — вращать · ПКМ — двигать · колесо — масштаб</div><div id="lbl"></div></div>
  <aside id="side">
-  <h1>SpotMicro — 3D модель <span style="color:var(--mut);font-size:12px;font-weight:400">v2.7</span></h1>
-  <div style="color:var(--mut);font-size:12px">Детали KDY0523 для печати (вариант _cls) и CAD PCA9685; Pi 3B по механическому чертежу; остальное — габаритные модели. Состав — по списку деталей от 23.10.2026.</div>
+  <h1>SpotMicro</h1>
   <h2>Позы</h2>
   <div><button id="bStand" class="on">Стойка</button><button id="bSit">Сесть</button><button id="bWalk">Управление</button><button id="bSpin">Вращение</button><button id="bExplode">Разборка</button></div>
-  <div style="font-size:12px;color:var(--mut);margin-top:2px"><a href="?explode" style="color:var(--acc)">Взрыв-схема на весь экран</a></div>
+  <div class="row" id="exOpts" style="display:none;font-size:12px;color:var(--mut);gap:10px;flex-wrap:wrap"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="exLbl" checked> Подписи</label><label style="display:flex;gap:4px;align-items:center">Скорость <input type="range" id="exSpd" min="0.3" max="2" step="0.1" value="1" style="width:80px"></label></div>
   <h2>Слои</h2>
-  <label class="row"><input type="checkbox" id="cShell" checked> Корпус и ноги</label>
+  <label class="row"><input type="checkbox" id="cShell" checked> Корпус</label>
   <label class="row" style="display:grid;grid-template-columns:auto minmax(0,1fr) 36px;gap:8px">Прозрачность <input type="range" id="sGhost" min="0" max="100" value="0" style="min-width:0;width:100%"><span id="vGhost" style="color:var(--mut);text-align:right">0%</span></label>
-  <label class="row"><input type="checkbox" id="cElec" checked> Электроника, серво, провода</label>
-  <label class="row"><input type="checkbox" id="cOpt" checked> Опция: ADS1115 (напряжение батареи)</label>
-  <label class="row"><input type="checkbox" id="cFov"> Поле зрения камеры</label>
+  <label class="row"><input type="checkbox" id="cElec" checked> Электроника</label>
+  <label class="row"><input type="checkbox" id="cOpt" checked> ADS1115</label>
+  <label class="row"><input type="checkbox" id="cFov"> Обзор камеры</label>
   <label class="row"><input type="checkbox" id="cLogo" checked> Логотип</label>
-  <label class="row"><input type="checkbox" id="cLidar"> Лидар (опция)</label>
+  <label class="row"><input type="checkbox" id="cLidar"> Лидар</label>
   <label class="row"><input type="checkbox" id="cGrid" checked> Сетка</label>
-  <details open><summary>Проверка стыковки</summary>
-  <button id="bCheck">Проверить ещё раз</button>
-  <div id="report">Проверка запустится после загрузки…</div></details>
+  <details><summary>Проверка <span id="chkSum"></span></summary>
+  <button id="bCheck">Проверить</button>
+  <div id="report">…</div></details>
   <details><summary>Схема подключения</summary>
   <div id="wiring">
    <b>Силовая:</b> LiPo 2S → XT60 → предохранитель 15 А → выключатель → Y-разветвитель XT60 → (1) клеммник V+/GND PCA9685 + конденсатор 2200 мкФ 16 В; (2) вход UBEC 5V/5A. Провод 14 AWG.<br>
@@ -55,13 +54,14 @@ body.present #app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}bod
    <b>Пищалка:</b> на балансировочный разъём LiPo.<br>
    Жилы серв: коричневая GND, красная V+, оранжевая PWM.
   </div></details>
-  <details><summary>Электрика (расчёт)</summary><div id="elec"></div></details>
+  <details><summary>Электрика</summary><div id="elec"></div></details>
   <details><summary>Компоненты</summary>
   <div id="legend"></div></details>
-  <details><summary>Суставы (слайдеры)</summary><div id="joints"></div></details>
+  <details><summary>Суставы</summary><div id="joints"></div></details>
  </aside>
 </div>
 <script>window.addEventListener("error",e=>{const t=document.getElementById("tip");t.style.color="#ff6b6b";t.textContent="ОШИБКА: "+e.message+" @"+(e.filename||"").split("/").pop()+":"+e.lineno});window.addEventListener("unhandledrejection",e=>{const t=document.getElementById("tip");t.style.color="#ff6b6b";t.textContent="ОШИБКА: "+(e.reason&&e.reason.message||e.reason)})</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/examples/jsm/loaders/STLLoader.js":"./lib/jsm/STLLoader.js","three/examples/jsm/loaders/SVGLoader.js":"./lib/jsm/SVGLoader.js","three/examples/jsm/controls/OrbitControls.js":"./lib/jsm/OrbitControls.js","three/examples/jsm/environments/RoomEnvironment.js":"./lib/jsm/RoomEnvironment.js","three/examples/jsm/exporters/GLTFExporter.js":"./lib/jsm/GLTFExporter.js"}}</script>
+<script>setTimeout(()=>{const t=document.getElementById("tip");if(!t.textContent.startsWith("ОШИБКА"))t.style.opacity=0},8000)</script>
 <script type="module" src="./app.js"></script>
 </body></html>

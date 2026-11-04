@@ -13,7 +13,7 @@ const BODY = {
   'non-mega_T_cover_cls': [[0, 0, 150], 1.0, 2.3, 'Верхняя крышка'],
   'non-mega_B_cover_cls': [[0, 0, -150], 1.0, 2.3, 'Нижняя крышка'],
   'F_cover': [[175, 0, 0], 1.1, 2.4, 'Морда'],
-  'R_cover': [[-175, 0, 0], 1.1, 2.4, 'Задняя крышка ALA-TOO'],
+  'R_cover': [[-175, 0, 0], 1.1, 2.4, 'Задняя крышка'],
   'non-mega_L_side_plate': [[0, 125, 0], 4.4, 5.6, null],
   'R_side_plate': [[0, -125, 0], 4.4, 5.6, 'Боковина'],
   'I_shoulder_cls': [[40, 0, 0], 4.6, 5.8, 'Переборка плеч'],
@@ -23,7 +23,7 @@ const BODY = {
 const ATT = {     // детали внутри корпуса по userData.part
   pi: [[0, 0, 80], 'Raspberry Pi 3B'], piplat: [[0, 0, 40]], pca: [[0, 0, 80], 'PCA9685'], pcaplat: [[0, 0, 40]], plug: [[0, 0, 95]],
   cap: [[0, 0, 110]], mpu: [[0, 0, 75], 'MPU-6050'], cam: [[130, 0, 50], 'Камера Pi v2'], cammount: [[100, 0, 50]],
-  lcd: [[-118, 0, 40], 'LCD 16×2'], sw: [[-215, 0, -15]], fuse: [[-95, 0, -60]], batt: [[0, 0, -100], 'LiPo 2S'],
+  lcd: [[-135, 0, 46], 'LCD 16×2'], sw: [[-215, 0, -15]], fuse: [[-95, 0, -60]], batt: [[0, 0, -100], 'LiPo 2S'],
   ubec: [[0, 80, -70], 'UBEC 5 В'], xt60: [[-50, -45, -80]], buzz: [[0, 0, 125]], mic: [[30, 0, 80]], spk: [[95, 75, 0], 'USB-динамик'],
   ads: [[40, -80, -70]],
 };
@@ -44,14 +44,14 @@ export function createExplode(ctx) {
   let frameN = 0, clock = null, lastLabels = [];
   let t = 0, dir = 0, speed = 1, T = 6.2, floatT = 0;
   const LEG_OUT = [2.5, 3.7], INNER = 4.4;     // ноги уходят; затем внутренние детали
-  const fused = [], partMeshes = [];
+  const fused = [], partMeshes = [], fastList = [];
 
   // ---------- подготовка ----------
   let prepP = null;
   function prepare() { return prepP ??= doPrepare(); }
   async function doPrepare() {
     const tp0 = performance.now();
-    data = await (await fetch('parts/explode.json')).json();
+    data = await (await fetch('parts/explode.json', { cache: 'no-cache' })).json();
     robot.updateMatrixWorld(true);
     const geos = new Map();
     await Promise.all(Object.values(data.parts).flat().map(p => new Promise(res => stlLoader.load(p.file, g => { g.computeVertexNormals(); geos.set(p.file, g); res(); }))));
@@ -109,7 +109,7 @@ export function createExplode(ctx) {
       const root = robot.joints[`${leg}_shoulder`];
       addUnit([root], [[[sx * 45, sy * 185, 0], LEG_OUT[0], LEG_OUT[1]]], { bob: true });
       const sub = {
-        shoulder_link: [0, 0, 0], leg_link: [0, sy * 60, 0], leg_link_cover: [0, sy * 125, 0], foot_link: [0, sy * 60, -70],
+        shoulder_link: [0, 0, 0], leg_link: [0, sy * 45, 0], leg_link_cover: [0, sy * 165, 0], foot_link: [0, sy * 60, -70],
       };
       for (const [lk, v] of Object.entries(sub)) {
         const ms = partMeshes.filter(m => m.userData.link === `${leg}_${lk}`);
@@ -119,10 +119,10 @@ export function createExplode(ctx) {
       const toe = robot.links[`${leg}_toe_link`].children.find(c => c.isURDFVisual);
       if (toe) addUnit([toe], [[[0, sy * 60, -135], INNER + .1, INNER + 1.5]], { label: leg === 'front_left' ? 'Стопа' : null });
       // серво: плечевое — вверх из кронштейна, бедренное — между бедром и крышкой, коленное — рядом с голенью
-      for (const [lk, kind, v] of [['shoulder_link', 1, [0, 0, 70]], ['leg_link', 2, [0, sy * 92, 10]], ['foot_link', 3, [0, sy * 100, -70]]]) {
+      for (const [lk, kind, v] of [['shoulder_link', 1, [0, 0, 70]], ['leg_link', 2, [0, sy * 105, 10]], ['foot_link', 3, [0, sy * 115, -78]]]) {
         const vis = robot.links[`${leg}_${lk}`].children.find(c => c.isURDFVisual);
         const sv = vis.children.filter(c => !c.isMesh && c.children.some(m => String(m.userData?.part).startsWith('servo_')));
-        if (sv.length) addUnit(sv, [[v, INNER + .2, INNER + 1.6]], { label: leg === 'front_left' && kind === 2 ? 'Серво PDI-HV5523MG' : null });
+        if (sv.length) addUnit(sv, [[v, INNER + .2, INNER + 1.6]], { label: leg === 'front_left' && kind === 2 ? 'Серво' : null });
       }
     }
     // 5) крепёж
@@ -141,7 +141,8 @@ export function createExplode(ctx) {
         const frame = new THREE.Matrix4().multiplyMatrices(vis.matrixWorld, new THREE.Matrix4().compose(src.position, src.quaternion, src.scale));   // система URDF-меша (мм)
         const parent = leg ? robot.joints[`${leg}_shoulder`] : base;
         const pInv = parent.matrixWorld.clone().invert();
-        for (let f of list) {
+        for (let fi = 0; fi < list.length; fi++) {
+          let f = list[fi];
           const D = +f.size.slice(1);
           let head = new THREE.Vector3(...f.head), d = new THREE.Vector3(...f.dir).normalize();
           if (f.hexhead) { head = head.addScaledVector(d, f.span); d.negate(); f = { ...f, hexhead: false }; }   // M5 крышек: головка снаружи крышки, болт вворачивается внутрь
@@ -165,9 +166,10 @@ export function createExplode(ctx) {
           if (leg) { a = Math.max(a, LEG_OUT[1] + 0.02 + Math.random() * 0.1); b = Math.min(INNER - 0.03, a + 0.55); }   // болты ноги — когда нога уже отъехала
           const headU = byName(f.headPart)?.u ?? J[0]?.o.u ?? null;                                     // деталь со стороны головки
           const nutU = byName(f.nutPart)?.u ?? null;                                                    // деталь со стороны гайки
-          const out = bDir.clone().multiplyScalar(-(f.len + 12));                                       // болт выходит целиком, головкой наружу
-          const bu = addUnit([bolt], [[out.toArray(), a, b], ...(headU ? headU.segs : [])], { spin: { o: bolt.children[0], turns: f.len / 2.5, a, b }, fast: true, bob: headU?.bob, phOf: headU, label: nFast === 0 ? 'Крепёж: болты M3/M4/M5, гайки' : null });
-          if (nut) addUnit([nut], [[bDir.clone().multiplyScalar(14).toArray(), a, b], ...((nutU || headU) ? (nutU || headU).segs : [])], { spin: { o: nut.children[0], turns: -2, a, b }, fast: true, bob: (nutU || headU)?.bob, phOf: nutU || headU });
+          const out = bDir.clone().multiplyScalar(-(f.len + 12 + (f.xb || 0)));                         // болт выходит целиком, головкой наружу (xb — запас, чтобы не врезаться в соседние детали)
+          const bu = addUnit([bolt], [[out.toArray(), a, b], ...(headU ? headU.segs : [])], { spin: { o: bolt.children[0], turns: f.len / 2.5, a, b }, fast: true, bob: headU?.bob, phOf: headU, label: nFast === 0 ? 'Крепёж' : null });
+          const nu = nut ? addUnit([nut], [[bDir.clone().multiplyScalar(14 + (f.xn || 0)).toArray(), a, b], ...((nutU || headU) ? (nutU || headU).segs : [])], { spin: { o: nut.children[0], turns: -2, a, b }, fast: true, bob: (nutU || headU)?.bob, phOf: nutU || headU }) : null;
+          fastList.push({ g, fi, leg, D, len: f.len, bolt, nut, bu, nu, xb: f.xb || 0, xn: f.xn || 0 });
           nFast++;
         }
       }
@@ -343,6 +345,126 @@ export function createExplode(ctx) {
     if (swapped) apply();
     if ((frameN++ & 1) === 0) updateLabels();
   }
+  // ---------- проверка разобранного вида: крепёж не должен сидеть внутри деталей и друг в друге ----------
+  // каждая деталь -> «столбцы» вдоль локальной X (точки пересечения с треугольниками); точка внутри, если слева нечётное число пересечений
+  function voxelize(mesh, stepW) {
+    const g = mesh.geometry, P = g.attributes.position, I = g.index;
+    const sc = new THREE.Vector3(); mesh.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
+    const step = stepW / Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z));
+    if (!g.boundingBox) g.computeBoundingBox();
+    const bb = g.boundingBox, y0 = bb.min.y - step * 0.63, z0 = bb.min.z - step * 0.63;
+    const ny = Math.ceil((bb.max.y - y0) / step) + 2, nz = Math.ceil((bb.max.z - z0) / step) + 2, cols = new Map();
+    const n = I ? I.count : P.count, v = k => (I ? I.getX(k) : k);
+    for (let k = 0; k < n; k += 3) {
+      const a = v(k), b = v(k + 1), c = v(k + 2);
+      const ax = P.getX(a), ay = P.getY(a), az = P.getZ(a), bx = P.getX(b), by = P.getY(b), bz = P.getZ(b), cx = P.getX(c), cy = P.getY(c), cz = P.getZ(c);
+      const det = (by - ay) * (cz - az) - (cy - ay) * (bz - az); if (Math.abs(det) < 1e-12) continue;
+      const j0 = Math.ceil((Math.min(ay, by, cy) - y0) / step), j1 = Math.floor((Math.max(ay, by, cy) - y0) / step);
+      const k0 = Math.ceil((Math.min(az, bz, cz) - z0) / step), k1 = Math.floor((Math.max(az, bz, cz) - z0) / step);
+      for (let j = j0; j <= j1; j++) for (let q = k0; q <= k1; q++) {
+        const y = y0 + j * step, z = z0 + q * step;
+        const u = ((y - ay) * (cz - az) - (cy - ay) * (z - az)) / det, w = ((by - ay) * (z - az) - (y - ay) * (bz - az)) / det;
+        if (u < 0 || w < 0 || u + w > 1) continue;
+        const key = j * nz + q; let col = cols.get(key); if (!col) cols.set(key, col = []);
+        col.push(ax + u * (bx - ax) + w * (cx - ax));
+      }
+    }
+    for (const col of cols.values()) col.sort((p, q) => p - q);
+    const wb = new THREE.Box3().copy(bb).applyMatrix4(mesh.matrixWorld);
+    return { mesh, inv: mesh.matrixWorld.clone().invert(), bb, wb, step, y0, z0, nz, cols };
+  }
+  const _q = new THREE.Vector3();
+  function inside(vx, p) {
+    if (!vx.wb.containsPoint(p)) return false;
+    _q.copy(p).applyMatrix4(vx.inv);
+    const col = vx.cols.get(Math.round((_q.y - vx.y0) / vx.step) * vx.nz + Math.round((_q.z - vx.z0) / vx.step));
+    if (!col || col.length % 2) return false;
+    let c = 0; for (const x of col) { if (x < _q.x) c++; else break; }
+    return (c & 1) === 1;
+  }
+  function segDist(p1, q1, p2, q2) {          // расстояние между отрезками
+    const d1 = q1.clone().sub(p1), d2 = q2.clone().sub(p2), r = p1.clone().sub(p2);
+    const a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r), c = d1.dot(r), b = d1.dot(d2), den = a * e - b * b;
+    let s = den > 1e-12 ? clamp01((b * f - c * e) / den) : 0, t = (b * s + f) / e;
+    if (t < 0) { t = 0; s = clamp01(-c / a); } else if (t > 1) { t = 1; s = clamp01((b - c) / a); }
+    return p1.clone().addScaledVector(d1, s).distanceTo(p2.clone().addScaledVector(d2, t));
+  }
+  function clashFix() {
+    const STEP = MM(0.8);
+    const vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+    const obst = []; robot.traverse(m => { if (m.isMesh && m.userData.cat !== 'fast' && vis(m) && m.geometry.attributes.position) obst.push(voxelize(m, STEP)); });
+    // капсулы крепежа: [y0, y1, r] вдоль оси (мм), головка болта при y<0
+    const items = [];
+    for (const F of fastList) {
+      const sAF = { 3: 5.5, 4: 7, 5: 8 }[F.D];
+      if (F.bolt) items.push({ F, kind: 'b', o: F.bolt, u: F.bu, caps: [[-F.D, 0, F.D * 0.8], [0, F.len, F.D * 0.5]] });
+      if (F.nut) items.push({ F, kind: 'n', o: F.nut, u: F.nu, caps: [[-F.D * 0.4, F.D * 0.4, sAF * 0.55]] });
+    }
+    for (const it of items) {
+      const M = it.o.matrixWorld, o = new THREE.Vector3().setFromMatrixPosition(M), ax = new THREE.Vector3(0, 1, 0).transformDirection(M);
+      const v = Math.abs(ax.x) < .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0); v.cross(ax).normalize(); const w = ax.clone().cross(v);
+      it.o0 = o; it.ax = ax; it.v = v; it.w = w;
+      it.mv = new THREE.Vector3(...it.u.segs[0][0]).transformDirection(base.matrixWorld);   // куда он отъезжает
+      it.pts = [];
+      for (const [y0, y1, r] of it.caps) for (let y = y0; y <= y1 + 1e-6; y += 1) for (const [rr, n] of [[0, 1], [r * 0.9, 8]]) for (let k = 0; k < n; k++) {
+        const a = k / n * Math.PI * 2; it.pts.push(o.clone().addScaledVector(ax, MM(y)).addScaledVector(v, MM(rr * Math.cos(a))).addScaledVector(w, MM(rr * Math.sin(a))));
+      }
+    }
+    const capsAt = (it, e) => it.caps.map(([y0, y1, r]) => { const sh = it.mv.clone().multiplyScalar(MM(e)); return [it.o0.clone().addScaledVector(it.ax, MM(y0)).add(sh), it.o0.clone().addScaledVector(it.ax, MM(y1)).add(sh), MM(r)]; });
+    const hitParts = (it, e) => { const sh = it.mv.clone().multiplyScalar(MM(e)), p = new THREE.Vector3(); for (const q of it.pts) { p.copy(q).add(sh); for (const vx of obst) if (inside(vx, p)) return vx.mesh.userData.name || vx.mesh.userData.part || vx.mesh.parent?.name || '?'; } return null; };
+    const done = [];
+    const hitFast = (it, e) => { const A = capsAt(it, e); for (const d of done) for (const [p1, q1, r1] of A) for (const [p2, q2, r2] of d.cap) if (segDist(p1, q1, p2, q2) < r1 + r2 + MM(0.3)) return d.it.o.userData.name; return null; };
+    const res = new Map(), bad = [], before = [];
+    for (const it of items) {
+      const h0 = hitParts(it, 0) || hitFast(it, 0); if (h0) before.push(`${it.o.userData.name} ${it.F.leg || 'корпус'} -> ${h0}`);
+      let e = 0, h = h0;
+      for (let x = 0; h && x <= 160; x += 2) { h = hitParts(it, x) || hitFast(it, x); e = x; }
+      if (h) { bad.push(`${it.o.userData.name} ${it.F.leg || 'корпус'} -> ${h}`); e = 0; }
+      done.push({ it, cap: capsAt(it, e) });
+      const key = `${it.F.g}#${it.F.fi}`, r = res.get(key) || { g: it.F.g, i: it.F.fi, xb: it.F.xb, xn: it.F.xn };
+      if (it.kind === 'b') r.xb = Math.max(r.xb, it.F.xb + e); else r.xn = Math.max(r.xn, it.F.xn + e);
+      res.set(key, r);
+    }
+    // детали друг в друге: какой узел (серво, электроника) отодвинуть дальше вдоль его направления и на сколько
+    const unitOf = new Map();
+    for (const u of units) if (!u.fast) for (const it of u.objs) it.o.traverse(m => { if (m.isMesh) unitOf.set(m, u); });
+    const nm = m => m.userData.name || m.userData.part || '?';
+    for (const vx of obst) {
+      vx.u = unitOf.get(vx.mesh) || null; const PA = vx.mesh.geometry.attributes.position, stride = Math.max(1, Math.floor(PA.count / 2500));
+      vx.vs = []; for (let k = 0; k < PA.count; k += stride) vx.vs.push(new THREE.Vector3().fromBufferAttribute(PA, k).applyMatrix4(vx.mesh.matrixWorld));
+    }
+    const clashN = (A, B, sh) => {       // A сдвинута на sh: вершины A в B + вершины B в A
+      let c = 0; const p = new THREE.Vector3();
+      for (const v of A.vs) { p.copy(v).add(sh); if (inside(B, p)) c++; }
+      for (const v of B.vs) { p.copy(v).sub(sh); if (inside(A, p)) c++; }
+      return c;
+    };
+    const pairs = [];
+    for (let i = 0; i < obst.length; i++) for (let j = i + 1; j < obst.length; j++) {
+      const A = obst[i], B = obst[j]; if (A.u && A.u === B.u) continue;
+      if (!A.wb.intersectsBox(B.wb)) continue;
+      const c = clashN(A, B, new THREE.Vector3()); if (c > 6) pairs.push([A, B, c]);
+    }
+    const isPrint = vx => vx.mesh.userData.cat === 'print';
+    const pushes = new Map(), partClash = [];
+    for (const [A, B, c] of pairs) {
+      partClash.push(`${nm(A.mesh)} <> ${nm(B.mesh)}: ${c}`);
+      const mv = (!isPrint(A) && A.u) ? A : (!isPrint(B) && B.u) ? B : (A.vs.length < B.vs.length ? A : B);
+      if (!mv.u) continue;
+      const dv = new THREE.Vector3(); mv.u.segs.forEach(sg => dv.add(new THREE.Vector3(...sg[0])));
+      const dirW = dv.lengthSq() ? dv.clone().transformDirection(base.matrixWorld) : new THREE.Vector3(0, 0, 1);
+      const meshesOfU = obst.filter(o => o.u === mv.u), others = obst.filter(o => o.u !== mv.u);
+      let need = -1;
+      for (let e = 0; e <= 200; e += 4) {
+        const sh = dirW.clone().multiplyScalar(MM(e));
+        if (meshesOfU.every(M => others.every(O => !M.wb.clone().translate(sh).intersectsBox(O.wb) || clashN(M, O, sh) <= 6))) { need = e; break; }
+      }
+      const key = units.indexOf(mv.u), prev = pushes.get(key);
+      if (!prev || need > prev.need) pushes.set(key, { unit: key, name: nm(mv.mesh), dir: dv.toArray().map(x => +x.toFixed(1)), need, against: nm(mv === A ? B.mesh : A.mesh) });
+    }
+    return { obstacles: obst.length, items: items.length, before, bad, partClash, pushes: [...pushes.values()], fix: [...res.values()].filter(r => r.xb || r.xn) };
+  }
+
   return {
     get busy() { return dir !== 0; }, get progress() { return t / T; }, get ready() { return ready; },
     async open() { await prepare(); setParts(true); dir = 1; ctx.onState?.('opening'); },
@@ -364,6 +486,7 @@ export function createExplode(ctx) {
     },
     async seek(f) { await prepare(); setParts(true); t = f * T; dir = 0; apply(); updateLabels(); ctx.onState?.(f >= 1 ? 'exploded' : 'opening'); },
     explodedBounds() { return explodedBounds(); },
+    async clashFix() { await prepare(); setParts(true); t = T; floatT = 0; apply(); robot.updateMatrixWorld(true); return clashFix(); },
     setSpeed(s) { speed = s; }, labelsOn(v) { ctx.labels = v; }, update, prepare,
   };
 }
